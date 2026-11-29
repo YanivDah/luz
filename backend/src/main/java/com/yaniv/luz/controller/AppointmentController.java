@@ -45,4 +45,14 @@ public class AppointmentController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PatchMapping("/{appointmentId}/cancel")
+    public ResponseEntity<Void> cancelAppointment(
+            @PathVariable Long businessId,
+            @PathVariable Long appointmentId
+    ) {
+        appointmentService.cancelAppointment(businessId, appointmentId);
+
+        return ResponseEntity.noContent().build();
+    }
 }

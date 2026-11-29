@@ -108,6 +108,13 @@ public class Appointment {
         return createdAt;
     }
 
+    public void cancel() {
+        if (this.status == AppointmentStatus.CANCELLED) {
+            throw new IllegalStateException("Appointment is already cancelled.");
+        }
+        this.status = AppointmentStatus.CANCELLED;
+    }
+
     protected Appointment() {
         // Default constructor for JPA
     }

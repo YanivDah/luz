@@ -5,6 +5,8 @@ import com.yaniv.luz.repository.CustomerRepository;
 import com.yaniv.luz.repository.ServiceRepository;
 import com.yaniv.luz.repository.BusinessHoursRepository;
 import com.yaniv.luz.repository.BusinessOwnerRepository;
+import com.yaniv.luz.model.Appointment;
+import com.yaniv.luz.exception.ResourceNotFoundException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -112,6 +114,112 @@ class AppointmentServiceTest {
 
         verify(appointmentRepository)
                 .findByBusiness_IdOrderByStartTimeAsc(businessId);
+    }
+
+    @Test
+    void shouldCancelAppointmentBelongingToOwner() {
+        // Arrange
+        Long businessId = 1L;
+        Long appointmentId = 10L;
+        String ownerEmail = "owner@example.com";
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        ownerEmail, null, java.util.List.of()
+                )
+        );
+
+        Business business = mock(Business.class);
+        BusinessOwner owner = mock(BusinessOwner.class);
+        Appointment appointment = mock(Appointment.class);
+
+        when(business.getId()).thenReturn(businessId);
+        when(owner.getBusiness()).thenReturn(business);
+
+        when(businessOwnerRepository.findByEmail(ownerEmail))
+                .thenReturn(Optional.of(owner));
+
+        when(appointmentRepository.findByIdAndBusiness_Id(appointmentId, businessId))
+                .thenReturn(Optional.of(appointment));
+
+        // Act
+        appointmentService.cancelAppointment(businessId, appointmentId);
+
+        // Assert
+        verify(appointment, times(1)).cancel();
+    }
+
+    @Test
+     void shouldRejectCancellingAppointmentFromAnotherBusiness() {
+        // Arrange
+        Long businessId = 2L;
+        Long appointmentId = 10L;
+        String ownerEmail = "owner@example.com";
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        ownerEmail, null, java.util.List.of()
+                )
+        );
+
+        Business business = mock(Business.class);
+        BusinessOwner owner = mock(BusinessOwner.class);
+
+        when(business.getId()).thenReturn(1L);
+        when(owner.getBusiness()).thenReturn(business);
+        when(businessOwnerRepository.findByEmail(ownerEmail))
+                .thenReturn(Optional.of(owner));
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> appointmentService.cancelAppointment(businessId, appointmentId)
+        );
+
+        // Assert
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
+
+        verify(appointmentRepository, never())
+                .findByIdAndBusiness_Id(anyLong(), anyLong());
+    }
+
+    @Test
+    void shouldRejectCancellingAppointmentNotBelongingToBusiness() {
+        // Arrange
+        Long businessId = 1L;
+        Long appointmentId = 50L;
+        String ownerEmail = "owner@example.com";
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        ownerEmail, null, java.util.List.of()
+                )
+        );
+
+        Business business = mock(Business.class);
+        BusinessOwner owner = mock(BusinessOwner.class);
+
+        when(business.getId()).thenReturn(businessId);
+        when(owner.getBusiness()).thenReturn(business);
+
+        when(businessOwnerRepository.findByEmail(ownerEmail))
+                .thenReturn(Optional.of(owner));
+
+        // The appointment does not belong to this business
+        when(appointmentRepository.findByIdAndBusiness_Id(appointmentId, businessId))
+                .thenReturn(Optional.empty());
+
+        // Act
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> appointmentService.cancelAppointment(businessId, appointmentId)
+        );
+
+        // Assert
+        assertEquals("Appointment not found", exception.getMessage());
+
+        verify(appointmentRepository)
+                .findByIdAndBusiness_Id(appointmentId, businessId);
     }
 
     @AfterEach

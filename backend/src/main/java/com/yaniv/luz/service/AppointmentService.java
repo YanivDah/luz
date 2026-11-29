@@ -169,4 +169,35 @@ public class AppointmentService {
                 ))
                 .toList();
     }
+
+    @Transactional
+    public void cancelAppointment(Long businessId, Long appointmentId) {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        BusinessOwner owner = businessOwnerRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN, "Business owner not found"
+                ));
+
+        if (!owner.getBusiness().getId().equals(businessId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You do not have access to this business"
+            );
+        }
+        Appointment appointment = appointmentRepository.findByIdAndBusiness_Id(appointmentId, businessId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Appointment not found"
+                ));
+        try {
+            appointment.cancel();
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    e.getMessage(),
+                    e
+            );
+        }
+    }
 }

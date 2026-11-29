@@ -9,6 +9,8 @@ function OwnerDashboard() {
     const [loadedBusinessId, setLoadedBusinessId] = useState<number | null>(null);
     const [appointmentsError, setAppointmentsError] = useState<string | null>(null);
     const [logoutError, setLogoutError] = useState<string | null>(null);
+    const [cancellingAppointmentId, setCancellingAppointmentId] = useState<number | null>(null);
+    const [cancelError, setCancelError] = useState<string | null>(null);
     const navigate = useNavigate();
     
     useEffect(() => {
@@ -120,6 +122,54 @@ function OwnerDashboard() {
         }
     }
 
+    async function handleCancelAppointment(appointmentId: number) {
+
+        if(cancellingAppointmentId !== null) {
+            return;
+        }
+
+        setCancellingAppointmentId(appointmentId);
+        setCancelError(null);
+        
+        try {
+            const csrfResponse = await fetch('/api/csrf');
+
+            if (!csrfResponse.ok) {
+                throw new Error('Failed to fetch CSRF token');
+            }
+
+            const csrf = await csrfResponse.json();
+
+            const response = await fetch(
+                `/api/businesses/${currentOwner?.businessId}/appointments/${appointmentId}/cancel`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        [csrf.headerName]: csrf.token,
+                    },
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Failed to cancel appointment');
+            }
+
+            setAppointments((previousAppointments) =>
+                previousAppointments.map((appointment) =>
+                    appointment.id === appointmentId
+                        ? { ...appointment, status: 'CANCELLED' }
+                        : appointment
+                )
+            );
+
+        } catch (error) {
+            console.error('Cancellation failed:', error);
+            setCancelError('Could not cancel appointment. Please try again.');
+        } finally {
+            setCancellingAppointmentId(null);
+        }
+    }
+
     return (
         <main>
             <h1>Owner Dashboard</h1>
@@ -149,8 +199,19 @@ function OwnerDashboard() {
                     <p>Status: {appointment.status}</p>
                     <p>Start Time: {formatDateTime(appointment.startTime)}</p>
                     <p>End Time: {formatDateTime(appointment.endTime)}</p>
+                    {appointment.status === 'CONFIRMED' && (
+                        <button 
+                        type="button"
+                        disabled={cancellingAppointmentId !== null}
+                        onClick={() => handleCancelAppointment(appointment.id)}>
+                            {cancellingAppointmentId === appointment.id ? 'Cancelling...' : 'Cancel Appointment'}
+                        </button>
+                    )}
                 </div>
             ))}
+            {cancelError && (
+                <p role="alert">{cancelError}</p>
+            )}
         </main>
     );
 }
