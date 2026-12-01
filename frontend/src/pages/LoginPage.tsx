@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import './LoginPage.css';
 
 function LoginPage() {
     const [email, setEmail] = useState('');
@@ -55,11 +56,17 @@ function LoginPage() {
     }
 
     return (
-        <main>
+        <main className="login-page">
+            <header className="login-brand">
+                <h1>Luz</h1>
+                <p>Business management made simple</p>
+            </header>
             <h1>Business Owner Login</h1>
 
-            <form onSubmit={handleSubmit}>
-                <div>
+            <form className="login-form" onSubmit={handleSubmit}>
+                <h2>Welcome back</h2>
+                <p>Sign in to manage your appointments.</p>
+                <div className="login-field">
                     <label htmlFor="email">Email</label>
                     <input
                         id="email"
@@ -70,7 +77,7 @@ function LoginPage() {
                     />
                 </div>
 
-                <div>
+                <div className="login-field">
                     <label htmlFor="password">Password</label>
                     <input
                         id="password"
@@ -82,12 +89,13 @@ function LoginPage() {
                 </div>
 
                 <button 
+                className="login-button"
                 type="submit"
-                disabled={!(email.trim() || !password || isSubmitting)}>
+                disabled={(!email.trim() || !password || isSubmitting)}>
                     {isSubmitting ? 'Logging in...' : 'Login'}
                 </button>
 
-                {loginError && <p role="alert">{loginError}</p>}
+                {loginError && (<p className="login-error" role="alert">{loginError}</p>)}
             </form>
         </main>
     );

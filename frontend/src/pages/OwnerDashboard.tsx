@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CurrentOwner } from '../types/currentOwner';
 import { useNavigate } from 'react-router';
 import type { OwnerAppointment } from '../types/ownerAppointment';
+import './OwnerDashboard.css';
 
 function OwnerDashboard() {
     const [currentOwner, setCurrentOwner] = useState<CurrentOwner | null>(null);
@@ -12,6 +13,10 @@ function OwnerDashboard() {
     const [cancellingAppointmentId, setCancellingAppointmentId] = useState<number | null>(null);
     const [cancelError, setCancelError] = useState<string | null>(null);
     const navigate = useNavigate();
+    const [statusFilter, setStatusFilter] =
+        useState<'ALL' | 'CONFIRMED' | 'CANCELLED'>('ALL');
+    const [dateFilter, setDateFilter] =
+        useState<string>(() => formatDate(new Date().toISOString()));
     
     useEffect(() => {
         const controller = new AbortController();
@@ -80,11 +85,20 @@ function OwnerDashboard() {
         return () => controller.abort();
     }, [currentOwner]);
 
-    function formatDateTime(instant: string): string {
-        return new Date(instant).toLocaleString('en-GB', {
+    function formatDate(instant: string): string {
+        return new Date(instant).toLocaleDateString('en-CA', {
             timeZone: 'Asia/Jerusalem',
-            dateStyle: 'medium',
-            timeStyle: 'short'
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        });
+    }
+
+    function formatTime(instant: string): string {
+        return new Date(instant).toLocaleTimeString('en-GB', {
+            timeZone: 'Asia/Jerusalem',
+            hour: '2-digit',
+            minute: '2-digit'
         });
     }
 
@@ -170,47 +184,161 @@ function OwnerDashboard() {
         }
     }
 
-    return (
-        <main>
-            <h1>Owner Dashboard</h1>
-            <button type="button" onClick={handleLogout}>
-                Logout
-            </button>
-            {logoutError && <p role="alert">{logoutError}</p>}
-            {currentOwner && ( <p>Logged in as: {currentOwner.email}</p> )}
-            <h2>Appointments</h2>
-            <p>Appointments loaded: {appointments.length}</p>
-            {isLoadingAppointments && <p>Loading appointments...</p>}
+    const filteredAppointments = appointments.filter(appointment => {
+        const matchesStatus =
+            statusFilter === 'ALL' ||
+            appointment.status === statusFilter;
 
-            {appointmentsError && <p role="alert">{appointmentsError}</p>}
+        const matchesDate =
+            dateFilter === '' ||
+            formatDate(appointment.startTime) === dateFilter;
+
+        return matchesStatus && matchesDate;
+    }).sort((a, b) =>
+        new Date(a.startTime).getTime() -
+        new Date(b.startTime).getTime()
+    );
+
+    return (
+        <main className="dashboard-page">
+            <header className="dashboard-header">
+                <div className="dashboard-brand">
+                    <h1>Luz.</h1>
+                    <p>Owner Dashboard</p>
+                </div>
+
+                <button
+                    className="dashboard-logout-button"
+                    type="button"
+                    onClick={handleLogout}
+                >
+                    Logout
+                </button>
+            </header>
+
+            {logoutError && (<p className="dashboard-error" role="alert">{logoutError}</p>)}
+
+            {currentOwner && (
+                <p className="dashboard-owner">
+                    Logged in as: {currentOwner.email}
+                </p>
+            )}
+
+            <h2>Appointments</h2>
+            <p className="dashboard-description">
+                View and manage your business appointments.
+            </p>
+                <section className="dashboard-filters">
+                    <div className="date-filters">
+                        <label htmlFor="appointment-date">Filter by date</label>
+
+                        <input
+                            id="appointment-date"
+                            type="date"
+                            value={dateFilter}
+                            onChange={event => setDateFilter(event.target.value)}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setDateFilter(formatDate(new Date().toISOString()))}
+                        >
+                            Today
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setDateFilter('')}
+                        >
+                            All dates
+                        </button>
+                    </div>
+
+                    <div className="status-filters">
+                        <button
+                            type="button"
+                            onClick={() => setStatusFilter('ALL')}
+                            aria-pressed={statusFilter === 'ALL'}
+                        >
+                            All
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setStatusFilter('CONFIRMED')}
+                            aria-pressed={statusFilter === 'CONFIRMED'}
+                        >
+                            Confirmed
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setStatusFilter('CANCELLED')}
+                            aria-pressed={statusFilter === 'CANCELLED'}
+                        >
+                            Cancelled
+                        </button>
+                    </div>
+                </section>
+
+            <p className="dashboard-count">
+                Showing: {filteredAppointments.length} appointments
+            </p>
+            {isLoadingAppointments && <p className="dashboard-message">Loading appointments...</p>}
+
+            {appointmentsError && (<p className="dashboard-error" role="alert">{appointmentsError}</p>)}
             {!isLoadingAppointments &&
             !appointmentsError &&
             loadedBusinessId === currentOwner?.businessId &&
-            appointments.length === 0 && (
-                <p>No appointments yet.</p>
+            filteredAppointments.length === 0 && (
+                <p className="dashboard-message">No appointments found.</p>
             )}
 
             {!isLoadingAppointments && !appointmentsError &&
-            appointments.map(appointment => (
-                <div key={appointment.id}>
-                    <h3>{appointment.customerName}</h3>
-                    <p>Service: {appointment.serviceName}</p>
-                    <p>Phone: {appointment.customerPhone}</p>
-                    <p>Status: {appointment.status}</p>
-                    <p>Start Time: {formatDateTime(appointment.startTime)}</p>
-                    <p>End Time: {formatDateTime(appointment.endTime)}</p>
-                    {appointment.status === 'CONFIRMED' && (
-                        <button 
-                        type="button"
-                        disabled={cancellingAppointmentId !== null}
-                        onClick={() => handleCancelAppointment(appointment.id)}>
-                            {cancellingAppointmentId === appointment.id ? 'Cancelling...' : 'Cancel Appointment'}
-                        </button>
-                    )}
-                </div>
+            filteredAppointments.map(appointment => (
+                <article key={appointment.id} className="appointment-card">
+
+                    <div className="appointment-header">
+                        <div className="appointment-details">
+                            <h3>{appointment.customerName}</h3>
+                            <p>{appointment.serviceName}</p>
+                            <p>{appointment.customerPhone}</p>
+                        </div>
+
+                        <span className={`appointment-status ${appointment.status.toLowerCase()}`}>
+                            {appointment.status === 'CONFIRMED'
+                                ? 'Confirmed'
+                                : 'Cancelled'}
+                        </span>
+                    </div>
+
+                    <div className="appointment-footer">
+                        <div className="appointment-schedule">
+                            <p>{formatDate(appointment.startTime)}</p>
+                            <strong>
+                                {formatTime(appointment.startTime)}
+                                {' – '}
+                                {formatTime(appointment.endTime)}
+                            </strong>
+                        </div>
+
+                        {appointment.status === 'CONFIRMED' && (
+                            <button
+                                className="appointment-cancel-button"
+                                type="button"
+                                disabled={cancellingAppointmentId !== null}
+                                onClick={() => handleCancelAppointment(appointment.id)}
+                            >
+                                {cancellingAppointmentId === appointment.id
+                                    ? 'Cancelling...'
+                                    : 'Cancel Appointment'}
+                            </button>
+                        )}
+                    </div>
+
+                </article>
             ))}
             {cancelError && (
-                <p role="alert">{cancelError}</p>
+                <p className="dashboard-error" role="alert">{cancelError}</p>
             )}
         </main>
     );

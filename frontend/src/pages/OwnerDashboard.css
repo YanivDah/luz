@@ -1,0 +1,262 @@
+.dashboard-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.dashboard-brand h1 {
+    color: var(--primary);
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.dashboard-brand p {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.dashboard-logout-button {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 500;
+}
+
+.dashboard-logout-button:hover {
+    background-color: var(--background);
+}
+
+.dashboard-owner {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+.dashboard-page h2 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-top: 32px;
+    margin-bottom: 4px;
+}
+
+.dashboard-description {
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+.dashboard-filters {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.date-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.date-filters label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.date-filters input {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+.status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.dashboard-filters button {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.dashboard-filters button:hover {
+    background-color: var(--background);
+}
+
+.status-filters button[aria-pressed="true"] {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.appointment-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+}
+
+.appointment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.appointment-details h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.appointment-details p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.appointment-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+    padding-top: 16px;
+}
+
+.appointment-schedule p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.appointment-schedule strong {
+    font-size: 18px;
+}
+
+.appointment-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.appointment-status.confirmed {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.appointment-status.cancelled {
+    background-color: #f1f5f9;
+    color: var(--text-muted);
+}
+
+.appointment-cancel-button {
+    background-color: var(--surface);
+    color: var(--error);
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.appointment-cancel-button:hover:not(:disabled) {
+    background-color: #fef2f2;
+}
+
+.dashboard-error {
+    color: var(--error);
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.dashboard-count {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.dashboard-message {
+    background-color: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 16px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .dashboard-page {
+        padding: 20px 16px;
+    }
+
+    .dashboard-page h2 {
+        font-size: 24px;
+    }
+
+    .dashboard-filters {
+        padding: 16px;
+    }
+
+    .date-filters label {
+        width: 100%;
+    }
+
+    .date-filters input {
+        width: 100%;
+    }
+
+    .status-filters button {
+        flex: 1;
+    }
+
+    .appointment-card {
+        padding: 16px;
+    }
+
+    .appointment-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .appointment-cancel-button {
+        width: 100%;
+    }
+}
